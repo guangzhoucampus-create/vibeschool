@@ -4,9 +4,10 @@ import {
   BookOpen,
   Cpu,
   FlaskConical,
-  HardDriveDownload,
+  Layers,
   Search,
   Sparkles,
+  Trophy,
 } from 'lucide-react';
 
 interface HeroProps {
@@ -14,6 +15,7 @@ interface HeroProps {
   onOpenSearch: () => void;
   completedLessons: number;
   completedConcepts: number;
+  correctQuizCount: number;
 }
 
 const STATS = [
@@ -21,29 +23,36 @@ const STATS = [
     icon: BookOpen,
     value: '12 课',
     label: '实战主线',
-    sub: '4 阶段零基础到上线',
+    sub: '零基础到公网部署',
     color: 'text-cyan-500 dark:text-cyan-400',
   },
   {
     icon: Cpu,
     value: '72 个',
     label: '核心词条',
-    sub: '7 大板块深度白话拆解',
+    sub: '7 大板块无断链百科',
     color: 'text-blue-500 dark:text-blue-400',
   },
   {
-    icon: FlaskConical,
+    icon: Layers,
     value: '4 大',
-    label: '互动实验室',
-    sub: '动手模拟 Token 与 MCP',
+    label: '项目样板',
+    sub: '完整 PRD 与分步提示词',
     color: 'text-indigo-500 dark:text-indigo-400',
   },
   {
-    icon: HardDriveDownload,
-    value: '本地持久化',
-    label: '学习进度',
-    sub: '自动记录已学与已掌握',
+    icon: FlaskConical,
+    value: '4 个',
+    label: '互动工坊',
+    sub: 'Token · Prompt · MCP',
     color: 'text-violet-500 dark:text-violet-400',
+  },
+  {
+    icon: Trophy,
+    value: '12 题',
+    label: '实战闯关',
+    sub: '情景测验解锁段位',
+    color: 'text-fuchsia-500 dark:text-fuchsia-400',
   },
 ];
 
@@ -52,19 +61,18 @@ export function Hero({
   onOpenSearch,
   completedLessons,
   completedConcepts,
+  correctQuizCount,
 }: HeroProps) {
   return (
     <section
       id="top"
       className="relative overflow-hidden border-b border-slate-200/70 dark:border-white/5 pt-14 pb-16 sm:pt-20 sm:pb-24"
     >
-      {/* Ambient Radial Glow & Grid */}
       <div className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-70" />
       <div className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-violet-600/20 blur-3xl dark:from-cyan-500/20 dark:via-blue-600/15 dark:to-violet-600/25" />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
-          {/* Logo Badge */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -77,16 +85,15 @@ export function Hero({
               className="h-6 w-6 rounded-full object-cover ring-1 ring-cyan-400/40"
             />
             <span className="text-xs font-semibold tracking-wide text-slate-800 dark:text-cyan-200">
-              VibeSchool
+              VibeSchool 2.0
             </span>
             <span className="h-3.5 w-px bg-slate-300 dark:bg-white/15" />
             <span className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
               <Sparkles className="h-3 w-3 text-violet-500 dark:text-violet-400" />
-              开源免费 · 互动式 AI 工程学习中心
+              全链路 AI 与 Vibe Coding 互动学习中心
             </span>
           </motion.div>
 
-          {/* Headline */}
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -99,17 +106,15 @@ export function Hero({
             </span>
           </motion.h1>
 
-          {/* Subtitle */}
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.16 }}
             className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300"
           >
-            把晦涩的大模型原理、上下文工程、全栈架构与 Agent / MCP 协议，拆成看得懂、抄得走、能亲手点着玩的实战路径。
+            集课程主线、真实项目样板、概念百科、大模型路由、互动实验、报错急救、可下载规则模板与情景闯关为一体，一站打通 AI 编程全流程。
           </motion.p>
 
-          {/* Quick Search Trigger */}
           <motion.button
             type="button"
             onClick={onOpenSearch}
@@ -120,14 +125,15 @@ export function Hero({
           >
             <span className="flex items-center gap-2.5 truncate">
               <Search className="h-4 w-4 shrink-0 text-cyan-500" />
-              <span className="truncate">搜一搜：Token、MCP 协议、Plan Mode、Supabase、防密钥泄漏...</span>
+              <span className="truncate">
+                全局检索：课程、72 词条、项目样板、AGENTS.md 模板、报错急救...
+              </span>
             </span>
             <kbd className="ml-2 shrink-0 rounded-md border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/5 px-2 py-0.5 text-xs font-mono text-slate-500 dark:text-slate-400">
               ⌘K / /
             </kbd>
           </motion.button>
 
-          {/* CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -143,20 +149,26 @@ export function Hero({
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <a
+              href="#blueprints"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 transition hover:border-cyan-400/60 hover:bg-slate-50 dark:hover:bg-white/10"
+            >
+              <Layers className="h-4 w-4 text-cyan-500" />
+              <span>看 4 大项目样板</span>
+            </a>
+            <a
               href="#labs"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.04] px-6 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 transition hover:border-cyan-400/60 hover:bg-slate-50 dark:hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-white/[0.04] px-5 py-3 text-sm font-semibold text-slate-800 dark:text-slate-100 transition hover:border-violet-400/60 hover:bg-slate-50 dark:hover:bg-white/10"
             >
               <FlaskConical className="h-4 w-4 text-violet-500 dark:text-violet-400" />
               <span>进入互动工坊</span>
             </a>
           </motion.div>
 
-          {/* Stats Grid */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.35 }}
-            className="mt-12 grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+            className="mt-12 grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
           >
             {STATS.map((item, idx) => {
               const Icon = item.icon;
@@ -165,6 +177,8 @@ export function Hero({
                   ? `已完成 ${completedLessons}/12 课`
                   : idx === 1 && completedConcepts > 0
                   ? `已掌握 ${completedConcepts}/72 词条`
+                  : idx === 4 && correctQuizCount > 0
+                  ? `已答对 ${correctQuizCount}/12 题`
                   : item.sub;
               return (
                 <div

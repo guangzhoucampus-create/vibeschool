@@ -72,3 +72,99 @@ export interface AiTool {
   strengths: string[];
   watchOut: string;
 }
+
+export interface BlueprintStagePrompt {
+  step: number;
+  title: string;
+  goal: string;
+  prompt: string;
+}
+
+export interface ProjectBlueprint {
+  id: string;
+  title: string;
+  subtitle: string;
+  eta: string;
+  difficulty: DifficultyLevel;
+  stack: string[];
+  positioning: string;
+  directoryTree: string;
+  prdTemplate: string;
+  stagePrompts: BlueprintStagePrompt[];
+  launchChecklist: string[];
+}
+
+export type ModelArchetypeId =
+  | 'reasoning'
+  | 'coding'
+  | 'fast'
+  | 'long-context'
+  | 'local-open';
+
+export interface ModelFamily {
+  id: ModelArchetypeId;
+  name: string;
+  examples: string;
+  badge: string;
+  contextWindow: string;
+  costTier: '低' | '中' | '高' | '本地免费';
+  speed: '极快' | '快' | '中等（含思考）';
+  strengths: string[];
+  bestUse: string;
+  avoidWhen: string;
+}
+
+export interface ModelScenario {
+  id: string;
+  label: string;
+  description: string;
+  primaryId: ModelArchetypeId;
+  secondaryId: ModelArchetypeId;
+  workflowTip: string;
+}
+
+export interface SetupStep {
+  id: string;
+  step: number;
+  title: string;
+  why: string;
+  macCommand: string;
+  winCommand: string;
+  verifyHint: string;
+}
+
+export type ErrorCategory = '环境安装' | '依赖报错' | 'Git 冲突' | '部署上线';
+
+export interface ErrorRescueItem {
+  id: string;
+  code: string;
+  title: string;
+  category: ErrorCategory;
+  symptom: string;
+  cause: string;
+  fixCommand: string;
+  aiPrompt: string;
+}
+
+export type TemplateCategory = '项目规则' | '需求文档' | '排错审查' | '上线清单';
+
+export interface StarterTemplate {
+  id: string;
+  title: string;
+  filename: string;
+  category: TemplateCategory;
+  description: string;
+  bestFor: string;
+  content: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  stage: number;
+  stageTitle: string;
+  scenario: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}

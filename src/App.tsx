@@ -3,14 +3,21 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { LessonPathSection } from './components/LessonPathSection';
 import { LessonModal } from './components/LessonModal';
+import { ProjectBlueprintsSection } from './components/ProjectBlueprintsSection';
 import { ConceptLibrarySection } from './components/ConceptLibrarySection';
 import { ConceptModal } from './components/ConceptModal';
+import { ModelsGuideSection } from './components/ModelsGuideSection';
 import { LabsSection, type LabTabId } from './components/LabsSection';
+import { SetupRescueSection } from './components/SetupRescueSection';
+import { TemplatesHubSection } from './components/TemplatesHubSection';
 import { PitfallsSection } from './components/PitfallsSection';
+import { QuizSection } from './components/QuizSection';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
 import { LESSONS } from './data/lessons';
 import { CONCEPTS } from './data/concepts';
+import { PROJECT_BLUEPRINTS } from './data/blueprints';
+import { QUIZ_QUESTIONS } from './data/templatesAndQuiz';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { Concept, Lesson } from './types';
 
@@ -24,18 +31,21 @@ export default function App() {
     'vibeschool-concepts-done',
     []
   );
+  const [quizAnswers, setQuizAnswers] = useLocalStorage<Record<string, number>>(
+    'vibeschool-quiz-answers',
+    {}
+  );
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [selectedConcept, setSelectedConcept] = useState<Concept | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeLab, setActiveLab] = useState<LabTabId>('token');
+  const [activeBlueprintId, setActiveBlueprintId] = useState<string>(PROJECT_BLUEPRINTS[0].id);
 
-  // Sync dark mode class on <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K or '/'
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -45,7 +55,11 @@ export default function App() {
       }
       if (e.key === '/' && !searchOpen && !selectedLesson && !selectedConcept) {
         const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !(e.target as HTMLElement | null)?.isContentEditable) {
+        if (
+          tag !== 'INPUT' &&
+          tag !== 'TEXTAREA' &&
+          !(e.target as HTMLElement | null)?.isContentEditable
+        ) {
           e.preventDefault();
           setSearchOpen(true);
         }
@@ -67,13 +81,22 @@ export default function App() {
     );
   };
 
+  const handleSelectQuizAnswer = (questionId: string, optionIdx: number) => {
+    setQuizAnswers((prev) => ({ ...prev, [questionId]: optionIdx }));
+  };
+
   const resetProgress = () => {
     setCompletedLessonIds([]);
     setMasteredConceptIds([]);
+    setQuizAnswers({});
   };
 
-  const totalItems = LESSONS.length + CONCEPTS.length;
-  const completedTotal = completedLessonIds.length + masteredConceptIds.length;
+  const correctQuizCount = QUIZ_QUESTIONS.filter(
+    (q) => quizAnswers[q.id] === q.correctIndex
+  ).length;
+  const totalItems = LESSONS.length + CONCEPTS.length + QUIZ_QUESTIONS.length;
+  const completedTotal =
+    completedLessonIds.length + masteredConceptIds.length + correctQuizCount;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#070913] dark:text-slate-100 transition-colors duration-200">
@@ -91,6 +114,7 @@ export default function App() {
           onOpenSearch={() => setSearchOpen(true)}
           completedLessons={completedLessonIds.length}
           completedConcepts={masteredConceptIds.length}
+          correctQuizCount={correctQuizCount}
         />
 
         <LessonPathSection
@@ -99,15 +123,34 @@ export default function App() {
           onToggleLesson={toggleLesson}
         />
 
+        <ProjectBlueprintsSection
+          activeBlueprintId={activeBlueprintId}
+          onSelectBlueprint={setActiveBlueprintId}
+        />
+
         <ConceptLibrarySection
           masteredConceptIds={masteredConceptIds}
           onSelectConcept={setSelectedConcept}
           onToggleConcept={toggleConcept}
         />
 
+        <ModelsGuideSection />
+
         <LabsSection activeLab={activeLab} onChangeLab={setActiveLab} />
 
+        <SetupRescueSection />
+
+        <TemplatesHubSection />
+
         <PitfallsSection />
+
+        <QuizSection
+          quizAnswers={quizAnswers}
+          onSelectAnswer={handleSelectQuizAnswer}
+          onResetQuiz={() => setQuizAnswers({})}
+          completedLessonsCount={completedLessonIds.length}
+          masteredConceptsCount={masteredConceptIds.length}
+        />
       </main>
 
       <Footer onResetProgress={resetProgress} completedCount={completedTotal} />
@@ -133,6 +176,7 @@ export default function App() {
         onClose={() => setSearchOpen(false)}
         onSelectLesson={setSelectedLesson}
         onSelectConcept={setSelectedConcept}
+        onSelectBlueprint={setActiveBlueprintId}
       />
     </div>
   );
